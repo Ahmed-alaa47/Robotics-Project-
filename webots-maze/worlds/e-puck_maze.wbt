@@ -1,0 +1,146 @@
+#VRML_SIM R2025a utf8
+
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/backgrounds/protos/TexturedBackground.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/floors/protos/RectangleArena.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/robots/gctronic/e-puck/protos/E-puck.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/apartment_structure/protos/Wall.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/appearances/protos/Parquetry.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/solids/protos/SolidPipe.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/objects/floors/protos/Floor.proto"
+
+WorldInfo {
+  info [
+    "The model of the E-puck robot"
+  ]
+  title "E-puck simulation"
+}
+Viewpoint {
+  orientation 0.44841167116871944 0.10296121863570519 -0.8878772215890702 2.7393680781764713
+  position -0.47964932976423175 0.14342396760894166 1.334200522657757
+  follow "e-puck"
+}
+TexturedBackground {
+}
+TexturedBackgroundLight {
+}
+RectangleArena {
+  floorSize 4 2
+  floorAppearance Parquetry {
+    type "light strip"
+  }
+}
+E-puck {
+  hidden position_0_0 3.0575539771719096e-08
+  hidden position_0_1 3.057553656626567e-08
+  hidden rotation_1 0 1 0 2.9802322387695313e-08
+  hidden rotation_2 0 1 0 2.9802322387695313e-08
+  translation -1.5 1.7815572274653793e-11 0.0009360854512386382
+  rotation 0.9999999999999999 0 0 1.1907338265608403e-07
+  controller "maze_solver"
+}
+Wall {
+  translation 0 -0.38 0
+  size 0.01 1.25 0.1
+}
+Wall {
+  translation 0 0.75 0
+  name "wall(7)"
+  size 0.01 0.5 0.1
+}
+Wall {
+  translation -0.51 0.5 0
+  name "wall(5)"
+  size 0.01 1 0.1
+}
+Wall {
+  translation -0.75 0.25 0
+  name "wall(6)"
+  size 0.01 1 0.1
+}
+Wall {
+  translation 0.25 0.5 0
+  name "wall(1)"
+  size 0.01 1 0.1
+}
+Wall {
+  translation -0.25 0 0
+  name "wall(2)"
+  size 0.01 1.5 0.1
+}
+Wall {
+  translation 0.75 0 0
+  name "wall(3)"
+  size 0.01 1.5 0.1
+}
+Wall {
+  translation -0.25 -0.250003 0
+  rotation 0 0 1 1.5708
+  name "wall(4)"
+  size 0.01 1.5 0.1
+}
+Wall {
+  translation -1.26 -0.570003 0
+  rotation 0 0 1 1.5708
+  name "wall(8)"
+  size 0.01 1 0.1
+}
+Wall {
+  translation 0.75 -0.740003 0
+  rotation 0 0 1 1.5708
+  name "wall(14)"
+  size 0.01 0.5 0.1
+}
+Wall {
+  translation -1.43 0.689997 0
+  rotation 0 0 1 1.5708
+  name "wall(9)"
+  size 0.01 0.5 0.1
+}
+Wall {
+  translation 0.5 -0.500003 0
+  rotation 0 0 1 1.5708
+  name "wall(10)"
+  size 0.01 0.5 0.1
+}
+Wall {
+  translation 0.38 0.259997 0
+  rotation 0 0 1 1.5708
+  name "wall(11)"
+  size 0.01 0.25 0.1
+}
+Wall {
+  translation 0.38 0.499997 0
+  rotation 0 0 1 1.5708
+  name "wall(12)"
+  size 0.01 0.25 0.1
+}
+Wall {
+  translation 0.63 0.749997 0
+  rotation 0 0 1 1.5708
+  name "wall(13)"
+  size 0.01 0.25 0.1
+}
+SolidPipe {
+  translation 1.38 0 -1.40715e-06
+  rotation 0 1 0 -1.5707953071795862
+  name "pipe(1)"
+  height 0.5
+  radius 0.2
+  thickness 0.01
+  appearance PBRAppearance {
+    baseColorMap ImageTexture {
+      url [
+        "https://raw.githubusercontent.com/cyberbotics/webots/R2023a/projects/default/worlds/textures/tagged_wall.jpg"
+      ]
+      repeatS FALSE
+    }
+    roughness 0.5
+    metalness 0
+  }
+}
+Floor {
+  translation -1.5 0 0.001
+  size 0.3 0.3
+  tileSize 0.2 0.2
+}
