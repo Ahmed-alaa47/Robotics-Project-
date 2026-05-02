@@ -1,175 +1,181 @@
-"""maze solver controller"""
+"""maze solver controller - Go-To-Goal with Obstacle Avoidance"""
 
-# This file contains only a bare-bones structure with initialization of variables,
-# sensor reading, a few functions and a simple state machine to solve a maze. 
-# You can use it as a template for your solution.
-
-# Author: Felipe N. Martins
-# 05-MAR-2024
-
-from controller import Robot, DistanceSensor, Motor, Compass
-import numpy as np
+from controller import Robot, DistanceSensor, Motor, Compass, GPS
+import math
 
 #-------------------------------------------------------
 # Initialize variables
 
-MAX_SPEED = 6.28
+MAX_SPEED = 6.28  # e-puck physical limit [rad/s]
+TARGET_X = 1.38
+TARGET_Y = 0
+GOAL_THRESHOLD = 0.1
 
-# create the Robot instance.
 robot = Robot()
+timestep = int(robot.getBasicTimeStep())
+delta_t  = robot.getBasicTimeStep() / 1000.0
 
-# get the time step of the current world.
-timestep = int(robot.getBasicTimeStep())   # [ms]
-delta_t = robot.getBasicTimeStep()/1000.0    # [s]
-
-# states for the state machine: modify according to your state machine
-states = ['follow_wall', 'turn_-90', 'curve_+90']
+states = ['GO_TO_GOAL', 'AVOIT_OBSTACLE', 'STOP']
 current_state = states[0]
 
-# counter: used to maintain an active state for a number of cycles
-counter = 0
-COUNTER_MAX = 100
+wl = 0.0
+wr = 0.0
+u  = 0.0
+w  = 0.0
 
-# Robot wheel speeds: initial values are zero
-wl = 0.0    # angular speed of the left wheel [rad/s]
-wr = 0.0    # angular speed of the right wheel [rad/s]
-
-# Robot linear and angular speeds: initial values are zero
-u = 0.0    # linear speed [m/s]
-w = 0.0    # angular speed [rad/s]
-
-# e-puck Physical parameters for the kinematics model (constants)
-R = 0.0205    # radius of the wheels: 20.5mm [m]
-D = 0.0520    # distance between the wheels: 52mm [m]
+R = 0.0205
+D = 0.0520
 
 #-------------------------------------------------------
 # Initialize devices
 
-# proximity sensors: measure distance to walls and obstacles
 ps = []
 psNames = ['ps0', 'ps1', 'ps2', 'ps3', 'ps4', 'ps5', 'ps6', 'ps7']
 for i in range(8):
     ps.append(robot.getDevice(psNames[i]))
     ps[i].enable(timestep)
 
-# encoders: measure the angular position of the wheels in radians
 encoder = []
 encoderNames = ['left wheel sensor', 'right wheel sensor']
 for i in range(2):
     encoder.append(robot.getDevice(encoderNames[i]))
     encoder[i].enable(timestep)
-    
+
 oldEncoderValues = []
 
-# motors    
-leftMotor = robot.getDevice('left wheel motor')
+leftMotor  = robot.getDevice('left wheel motor')
 rightMotor = robot.getDevice('right wheel motor')
 leftMotor.setPosition(float('inf'))
 rightMotor.setPosition(float('inf'))
 leftMotor.setVelocity(0.0)
 rightMotor.setVelocity(0.0)
 
+gps = robot.getDevice('gps')
+gps.enable(timestep)
+
+compass = robot.getDevice('compass')
+compass.enable(timestep)
+
 #-------------------------- Functions ------------------------------------
-# Complete the functions below and create new ones to complete the mission
-
-def get_wheels_speed(encoderValues, oldEncoderValues, delta_t):
-    """Computes speed of the wheels based on encoder readings"""
-    # Fill in the proper equations:
-    wl = 0
-    wr = 0
-
-    return wl, wr
-
-
-def get_robot_speeds(wl, wr, R, D):
-    """Computes robot linear and angular speeds"""
-    # Fill in the proper equations:
-    u = 0
-    w = 0
-
-    return u, w
-
 
 def wheel_speed_commands(u_d, w_d, D, R):
-    """Converts desired speeds to wheel speed commands
-    Inputs:
-        u_d = desired linear speed for the robot [m/s]
-        w_d = desired angular speed for the robot [rad/s]
-        R = radius of the robot wheel [m]
-        D = distance between the left and right wheels [m]
-    Returns:
-        wr_d = desired speed for the right wheel [rad/s]
-        wl_d = desired speed for the left wheel [rad/s]
-    """
-
-    # Fill in the proper equations:
-    wr_d = 0
-    wl_d = 0
-
+    wr_d = (2 * u_d + w_d * D) / (2 * R)
+    wl_d = (2 * u_d - w_d * D) / (2 * R)
     return wl_d, wr_d
 
+def get_compass_heading(compass_values):
+    return math.atan2(-compass_values[1], compass_values[0])
 
-#######################################
-# Write here additional functions here
-#######################################
+def normalize_angle(angle):
+    while angle >  math.pi: angle -= 2.0 * math.pi
+    while angle < -math.pi: angle += 2.0 * math.pi
+    return angle
 
-
+obstacle_active = False
+spin_direction  = 0   # locked spin dir for GO_TO_GOAL; 0 = not spinning
+locked_heading = 0.0
 
 #---------------------------------------------------------------------------
-# Main loop:
-# - perform simulation steps until Webots is stopping the controller
+# Main loop
 while robot.step(timestep) != -1:
-    # Implement the see-think-act cycle:
 
     ############################################
     #                   See                    #
     ############################################
 
-    # Sensor values are being placed in the corresponding lists.
-    # proximity sensors:
-    psValues = []
-    for i in range(8):
-        psValues.append(ps[i].getValue())
-    # encoders:
-    encoderValues = []
-    for i in range(2):
-        encoderValues.append(encoder[i].getValue())    # [rad]
-    # Update old encoder values if not done before
+    psValues = [sensor.getValue() for sensor in ps]
+
+    encoderValues = [sensor.getValue() for sensor in encoder]
     if len(oldEncoderValues) < 2:
-        for i in range(2):
-            oldEncoderValues.append(encoder[i].getValue())   
+        oldEncoderValues = encoderValues[:]
 
-    # Add code here for the camera
+    gps_values      = gps.getValues()
+    current_x       = gps_values[0]
+    current_y       = gps_values[1]
 
+    compass_values  = compass.getValues()
+    current_heading = get_compass_heading(compass_values)
 
     ############################################
     #                  Think                   #
     ############################################
 
+    # 1. Calculate Go-To-Goal metrics
+    distance_to_goal = math.sqrt((TARGET_X - current_x)**2 + (TARGET_Y - current_y)**2)
+    angle_to_goal = math.atan2(TARGET_Y - current_y, TARGET_X - current_x)
+    heading_error = normalize_angle(angle_to_goal - current_heading)
 
+    # 2. Sensor Grouping (Simplified for Wall Following)
+    front_val = max(psValues[0], psValues[7])
+    right_val = max(psValues[1], psValues[2])
 
-    # Implement the state machine to select proper behaviors
+    # 3. Finite State Machine Transitions
+    if distance_to_goal < GOAL_THRESHOLD:
+        current_state = 'STOP'
+        
+    elif current_state == 'GO_TO_GOAL':
+        # If a wall is blocking the path directly in front, switch to wall following
+        if front_val > 90.0:
+            current_state = 'AVOIT_OBSTACLE'
+            
+    elif current_state == 'AVOIT_OBSTACLE':
+        # EXIT CONDITION: We only stop following the wall if we are pointing directly 
+        # towards the goal (heading error is near 0) AND there is no wall in front of us.
+        if abs(heading_error) < 0.3 and front_val < 60.0:
+            current_state = 'GO_TO_GOAL'
 
-    
+    # 4. Calculate desired speeds based on state
+    u_d = 0.0 
+    w_d = 0.0 
 
-    # increment counter
-    counter += 1
+    if current_state == 'STOP':
+        u_d = 0.0
+        w_d = 0.0
+        
+    elif current_state == 'GO_TO_GOAL':
+        Kp = 2.0
+        if abs(heading_error) > 0.5:
+            SPIN_SPEED = 1.5 
+            u_d = 0.0
+            w_d = math.copysign(SPIN_SPEED, heading_error)
+        else:
+            u_d = 0.06
+            w_d = Kp * heading_error
+            
+    elif current_state == 'AVOIT_OBSTACLE':
+        # Right-Hand Wall Following Logic
+        if front_val > 120.0:
+            # 1. Wall in front: Pure pivot LEFT in place
+            u_d = 0.0  # ZERO forward motion
+            w_d = 2.5 
+            
+        elif right_val < 50.0:
+            # 2. Outer Corner (Wall dropped off): Pure pivot RIGHT in place
+            u_d = 0.0  # ZERO forward motion (This stops the circular sweeping!)
+            w_d = -2.5 
+            
+        else:
+            # 3. Parallel Wall Following: Driving straight along the wall
+            u_d = 0.05 
+            
+            TARGET_WALL_DIST = 80.0 
+            wall_error = right_val - TARGET_WALL_DIST
+            Kw = 0.04 
+            
+            w_d = Kw * wall_error
 
-    # update old encoder values for the next cycle
-    oldEncoderValues = encoderValues
-    
+    # (Keep your Act section exactly as it is!)
     ############################################
     #                   Act                    #
     ############################################
-    # Set motor speeds with the values defined by the state machine.
-    # This part is already working. You only need to complete the function.
+
     leftSpeed, rightSpeed = wheel_speed_commands(u_d, w_d, D, R)
+    leftSpeed  = max(min(leftSpeed,  MAX_SPEED), -MAX_SPEED)
+    rightSpeed = max(min(rightSpeed, MAX_SPEED), -MAX_SPEED)
+
     leftMotor.setVelocity(leftSpeed)
     rightMotor.setVelocity(rightSpeed)
 
+    oldEncoderValues = encoderValues[:]
 
-    # To help on debugging:        
-    print(f'Current state = {current_state}, ps = {psValues[5]:.2f}, {psValues[5]:.2f}, {psValues[0]:.2f}, {psValues[7]:.2f}')
-
-    # End of the loop. Repeat all steps while the simulation is running.
-
+    print(f'State: {current_state} | Dist: {distance_to_goal:.2f} | HeadErr: {heading_error:.2f} | ObstActive: {obstacle_active}')

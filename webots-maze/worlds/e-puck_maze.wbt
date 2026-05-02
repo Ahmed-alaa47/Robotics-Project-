@@ -16,8 +16,8 @@ WorldInfo {
   title "E-puck simulation"
 }
 Viewpoint {
-  orientation 0.44841167116871944 0.10296121863570519 -0.8878772215890702 2.7393680781764713
-  position -0.47964932976423175 0.14342396760894166 1.334200522657757
+  orientation 9.537872233868456e-05 0.999999956086387 -0.00028058888680667054 0.6553396731422212
+  position -4.991145182537889 -0.07449775315253879 4.052631132852715
   follow "e-puck"
 }
 TexturedBackground {
@@ -31,13 +31,15 @@ RectangleArena {
   }
 }
 E-puck {
-  hidden position_0_0 3.0575539771719096e-08
-  hidden position_0_1 3.057553656626567e-08
-  hidden rotation_1 0 1 0 2.9802322387695313e-08
-  hidden rotation_2 0 1 0 2.9802322387695313e-08
   translation -1.5 1.7815572274653793e-11 0.0009360854512386382
   rotation 0.9999999999999999 0 0 1.1907338265608403e-07
   controller "maze_solver"
+  turretSlot [
+    Compass {
+    }
+    GPS {
+    }
+  ]
 }
 Wall {
   translation 0 -0.38 0
@@ -51,11 +53,6 @@ Wall {
 Wall {
   translation -0.51 0.5 0
   name "wall(5)"
-  size 0.01 1 0.1
-}
-Wall {
-  translation -0.75 0.25 0
-  name "wall(6)"
   size 0.01 1 0.1
 }
 Wall {
@@ -92,12 +89,6 @@ Wall {
   size 0.01 0.5 0.1
 }
 Wall {
-  translation -1.43 0.689997 0
-  rotation 0 0 1 1.5708
-  name "wall(9)"
-  size 0.01 0.5 0.1
-}
-Wall {
   translation 0.5 -0.500003 0
   rotation 0 0 1 1.5708
   name "wall(10)"
@@ -120,6 +111,12 @@ Wall {
   rotation 0 0 1 1.5708
   name "wall(13)"
   size 0.01 0.25 0.1
+}
+Wall {
+  translation 1.5 -0.61 0
+  rotation 0 0 1 3.141592653589793
+  name "wall(9)"
+  size 0.01 0.79 0.1
 }
 SolidPipe {
   translation 1.38 0 -1.40715e-06
